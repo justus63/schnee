@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2b"><title>Geschenk</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#a51c2b;color:#fff;font:500 1.125rem/1.45 "Avenir Next",system-ui,sans-serif;text-align:center}p{max-width:20rem;padding:1.5rem}</style></head>
+<body><p id="m">Wird geöffnet …</p><script>
+(async () => {
+  const m = document.getElementById('m'), h = location.hash.slice(1);
+  if (!h) { m.textContent = 'Diese Seite öffnet sich nur über den QR-Code.'; return; }
+  let d;
+  try { const r = await fetch('inhalt.bin', { cache: 'no-cache' }); if (!r.ok) throw 0; d = await r.arrayBuffer(); }
+  catch { m.textContent = 'Das Laden hat nicht geklappt. Prüf deine Internetverbindung und lade die Seite neu.'; return; }
+  try {
+    const raw = Uint8Array.from(atob(h.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)));
+    document.open(); document.write(t); document.close();
+  } catch { m.textContent = 'Der Link ist unvollständig. Scann den QR-Code noch einmal.'; }
+})();
+</script></body></html>
